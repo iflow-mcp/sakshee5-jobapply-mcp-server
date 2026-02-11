@@ -12,7 +12,7 @@ mcp = FastMCP("JobApply")
 @mcp.tool()
 def scrape_job_posting(url: str) -> str:
     """
-    Extracts job description text from the given job posting URL by stripping out scripts/styles 
+    Extracts job description text from the given job posting URL by stripping out scripts/styles
     and returning the raw textual content of the page.
     """
     try:
@@ -32,7 +32,7 @@ def scrape_job_posting(url: str) -> str:
 @mcp.tool()
 def read_resume_pdf(file_path: str) -> str:
     """
-    Reads and extracts plain text from a PDF resume. Useful for downstream processing like 
+    Reads and extracts plain text from a PDF resume. Useful for downstream processing like
     ATS scoring and cover letter generation.
     """
     try:
@@ -46,23 +46,23 @@ def read_resume_pdf(file_path: str) -> str:
 @mcp.tool()
 def read_document(file_path: str) -> str:
     """
-    Reads .txt or .docx documents and returns the content as plain text. 
+    Reads .txt or .docx documents and returns the content as plain text.
     Unsupported formats are rejected.
     """
     try:
         file_ext = os.path.splitext(file_path)[1].lower()
-        
+
         if file_ext == '.txt':
             with open(file_path, 'r', encoding='utf-8') as file:
                 return file.read()
-                
+
         elif file_ext == '.docx':
             doc = Document(file_path)
             return '\n'.join([paragraph.text for paragraph in doc.paragraphs])
-                
+
         else:
             return f"Unsupported file format: {file_ext}"
-            
+
     except Exception as e:
         return f"Error reading document: {str(e)}"
 
@@ -82,7 +82,7 @@ def save_cover_letter(content: str, output_path: str) -> str:
 @mcp.tool()
 def calculate_ats_score(job_desc: str, resume_text: str) -> dict:
     """
-    Performs a basic ATS-style keyword match between the job description and resume. 
+    Performs a basic ATS-style keyword match between the job description and resume.
     Returns a score and a list of missing keywords.
     """
     import re
@@ -128,11 +128,11 @@ def generate_search_query(job_desc: str) -> str:
 to demonstrate alignment and genuine interest.
 
 Given the job description below, write 3–5 concise and relevant search queries that would help you find:
-- The company’s mission, recent news, and culture
+- The company's mission, recent news, and culture
 - Details about the team or department mentioned
 - Notable products, projects, or initiatives relevant to the role
 
-Make sure the queries are phrased in a way that would return valuable results on Google or Brave Search. 
+Make sure the queries are phrased in a way that would return valuable results on Google or Brave Search.
 Avoid generic queries or anything about interview experiences.
 
 Job Description:
@@ -151,11 +151,11 @@ Now write similar search queries for the company in the job description above.
 @mcp.prompt()
 def resume_enhancer(job_desc: str, resume_content: str) -> str:
     """
-    Prompt for the LLM to suggest edits to the resume that improve alignment with the job description 
+    Prompt for the LLM to suggest edits to the resume that improve alignment with the job description
     while staying truthful and not overly exaggerated.
     """
-    return f"""Improve the resume by aligning it with the job description below. 
-Ensure edits remain truthful and relevant without over-exaggeration. Focus on measurable impact, 
+    return f"""Improve the resume by aligning it with the job description below.
+Ensure edits remain truthful and relevant without over-exaggeration. Focus on measurable impact,
 ATS-friendly phrasing, and logical alignment.
 
 Job Description:
@@ -168,11 +168,11 @@ Resume:
 @mcp.prompt()
 def gap_finder(job_desc: str, resume_content: str) -> str:
     """
-    Prompt for finding skill or experience gaps between resume and job description. 
+    Prompt for finding skill or experience gaps between resume and job description.
     Useful for suggesting upskilling paths or additional context in applications.
     """
-    return f"""Compare the following job description and resume. Identify specific gaps in 
-skills, experience, or qualifications. Output a list of gaps and possible ways the user 
+    return f"""Compare the following job description and resume. Identify specific gaps in
+skills, experience, or qualifications. Output a list of gaps and possible ways the user
 can bridge them (e.g., certifications, side projects, learning goals):
 
 Job Description:
@@ -185,11 +185,11 @@ Resume:
 @mcp.prompt()
 def generate_cover_letter(job_desc: str, resume_context: str = "", profile_context: str = "", company_context: str = "") -> str:
     """
-    Prompt to generate a short, logically structured, personalized cover letter 
+    Prompt to generate a short, logically structured, personalized cover letter
     that integrates resume highlights, personal context, and company-specific insights.
     """
     return f"""Write a concise, compelling cover letter for the job described below.
-Use the user's resume context, profile background, and any company-specific research to personalize the letter. 
+Use the user's resume context, profile background, and any company-specific research to personalize the letter.
 Make the tone professional yet conversational.
 
 Job Description:
@@ -207,16 +207,8 @@ Company Context / News / Team:
 
 
 def main():
-    print("Starting JobApply MCP Server...")
-    # mcp.run()
-    jd = scrape_job_posting(url='https://ats.rippling.com/chartmetric/jobs/1656afd4-46d4-4478-a881-1cdfbac03819')
-    print(f"Job Desc:/n{jd}\n\n")
-    resume = read_resume_pdf(file_path="C:/Users/saksh/Downloads/Sakshee_Patil_Resume.pdf")
-    print(f"Resume:\n{resume}\n\n")
-    ats_score = calculate_ats_score(jd, resume)
-    print(f"ATS Score:\n{ats_score}\n\n")
-    cr = company_research("Chartmetric AI Initiatives")
-    print(f"Company Research:\n{cr}\n\n")
+    # Run the MCP server
+    mcp.run()
 
 if __name__ == "__main__":
     main()
